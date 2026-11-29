@@ -140,6 +140,9 @@ class ReceiptPrinterService {
         "-${formatCurrency(receipt.discountAmount)}",
       );
     }
+    if (receipt.rounding > 0) {
+      TicketLayout.row(ticket, "Pembulatan", formatCurrency(receipt.rounding));
+    }
 
     TicketLayout.grandTotal(ticket, "GRAND TOTAL", receipt.grandTotal);
 

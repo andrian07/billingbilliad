@@ -470,27 +470,14 @@ class _DaySection extends StatelessWidget {
     return Row(
       children: [
         SizedBox(width: 96, child: Text("JAM", style: style)),
-        Expanded(
-          child: Text(
-            BusinessInfo.priceTierLabels[0].toUpperCase(),
-            textAlign: TextAlign.end,
-            style: style,
+        for (final label in BusinessInfo.priceTierLabels)
+          Expanded(
+            child: Text(
+              label.toUpperCase(),
+              textAlign: TextAlign.end,
+              style: style,
+            ),
           ),
-        ),
-        Expanded(
-          child: Text(
-            BusinessInfo.priceTierLabels[1].toUpperCase(),
-            textAlign: TextAlign.end,
-            style: style,
-          ),
-        ),
-        Expanded(
-          child: Text(
-            BusinessInfo.priceTierLabels[2].toUpperCase(),
-            textAlign: TextAlign.end,
-            style: style,
-          ),
-        ),
         const SizedBox(width: 44),
       ],
     );
@@ -518,27 +505,19 @@ class _DaySection extends StatelessWidget {
               ),
             ),
           ),
-          Expanded(
-            child: Text(
-              formatCurrency(item.price),
-              textAlign: TextAlign.end,
-              style: cellStyle,
+          // satu kolom per label di BusinessInfo.priceTierLabels (Harga 1, 2, 3 berurutan)
+          for (final price in [
+            item.price,
+            item.price2,
+            item.price3,
+          ].take(BusinessInfo.priceTierLabels.length))
+            Expanded(
+              child: Text(
+                formatCurrency(price),
+                textAlign: TextAlign.end,
+                style: cellStyle,
+              ),
             ),
-          ),
-          Expanded(
-            child: Text(
-              formatCurrency(item.price2),
-              textAlign: TextAlign.end,
-              style: cellStyle,
-            ),
-          ),
-          Expanded(
-            child: Text(
-              formatCurrency(item.price3),
-              textAlign: TextAlign.end,
-              style: cellStyle,
-            ),
-          ),
           SizedBox(
             width: 44,
             child: IconButton(

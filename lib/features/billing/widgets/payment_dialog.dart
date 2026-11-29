@@ -242,29 +242,28 @@ class _PaymentDialogState extends State<PaymentDialog> {
   /// just so the "Diskon Promo" line still adds up.
   PriceCalculation _applyPromo(PriceCalculation base, Promo? promo) {
     if (promo == null) {
+      final raw = base.totalBilling + base.totalTax;
+      final total = _roundUpThousand(raw);
       return PriceCalculation(
         totalBilling: base.totalBilling,
         totalPromo: 0,
         totalTax: base.totalTax,
-        totalPembulatan: base.totalPembulatan,
-        totalTransaksi:
-            base.totalBilling + base.totalTax + base.totalPembulatan,
+        totalPembulatan: total - raw,
+        totalTransaksi: total,
       );
     }
-
-    final payableBeforePromo =
-        base.totalBilling + base.totalTax + base.totalPembulatan;
 
     if (promo.type == PromoType.fixed) {
       // The fixed value *is* the total, full stop — not capped to the
       // originally calculated bill, otherwise a fixed price higher than
       // the current bill would silently get clamped back down.
-      final totalTransaksi = promo.value < 0 ? 0 : promo.value;
+      final fixedTotal = promo.value < 0 ? 0 : promo.value;
+      final totalTransaksi = _roundUpThousand(fixedTotal);
       return PriceCalculation(
         totalBilling: base.totalBilling,
-        totalPromo: payableBeforePromo - totalTransaksi,
+        totalPromo: base.totalBilling + base.totalTax - fixedTotal,
         totalTax: base.totalTax,
-        totalPembulatan: base.totalPembulatan,
+        totalPembulatan: totalTransaksi - fixedTotal,
         totalTransaksi: totalTransaksi,
       );
     }
@@ -273,14 +272,22 @@ class _PaymentDialogState extends State<PaymentDialog> {
       0,
       base.totalBilling,
     );
+    final raw = base.totalBilling - totalPromo + base.totalTax;
+    final total = _roundUpThousand(raw);
     return PriceCalculation(
       totalBilling: base.totalBilling,
       totalPromo: totalPromo,
       totalTax: base.totalTax,
-      totalPembulatan: base.totalPembulatan,
-      totalTransaksi:
-          base.totalBilling - totalPromo + base.totalTax + base.totalPembulatan,
+      totalPembulatan: total - raw,
+      totalTransaksi: total,
     );
+  }
+
+  /// Same rule as the backend (Billing_model::round_up_thousand): the bill
+  /// is always rounded UP to the next Rp1.000, e.g. 32.833 -> 33.000.
+  static int _roundUpThousand(int amount) {
+    if (amount <= 0) return 0;
+    return ((amount + 999) ~/ 1000) * 1000;
   }
 
   Future<void> _submit() async {

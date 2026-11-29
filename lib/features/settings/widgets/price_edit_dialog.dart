@@ -95,7 +95,7 @@ class _PriceEditDialogState extends State<PriceEditDialog> {
                 const Divider(color: AppColors.divider, height: 1),
                 const SizedBox(height: 22),
 
-                _label("Harga ${BusinessInfo.priceTierLabels[0]}"),
+                _label(BusinessInfo.priceTierLabels[0]),
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: _controller,
@@ -111,42 +111,47 @@ class _PriceEditDialogState extends State<PriceEditDialog> {
                     return null;
                   },
                 ),
-                const SizedBox(height: 18),
-
-                _label("Harga ${BusinessInfo.priceTierLabels[1]}"),
-                const SizedBox(height: 8),
-                TextFormField(
-                  controller: _controller2,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: const [ThousandsInputFormatter()],
-                  style: AppText.body,
-                  decoration: _inputDecoration(),
-                  validator: (value) {
-                    final parsed = parseThousands(value ?? "");
-                    if (parsed == null || parsed < 0) {
-                      return "Masukkan angka yang valid";
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 18),
-
-                _label("Harga ${BusinessInfo.priceTierLabels[2]}"),
-                const SizedBox(height: 8),
-                TextFormField(
-                  controller: _controller3,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: const [ThousandsInputFormatter()],
-                  style: AppText.body,
-                  decoration: _inputDecoration(),
-                  validator: (value) {
-                    final parsed = parseThousands(value ?? "");
-                    if (parsed == null || parsed < 0) {
-                      return "Masukkan angka yang valid";
-                    }
-                    return null;
-                  },
-                ),
+                // Harga 2/3 hanya tampil kalau ada labelnya di BusinessInfo.priceTierLabels.
+                // Kalau disembunyikan, controller-nya tetap memegang nilai lama sehingga
+                // tersimpan apa adanya (tidak ter-reset ke 0).
+                if (BusinessInfo.priceTierLabels.length > 1) ...[
+                  const SizedBox(height: 18),
+                  _label(BusinessInfo.priceTierLabels[1]),
+                  const SizedBox(height: 8),
+                  TextFormField(
+                    controller: _controller2,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: const [ThousandsInputFormatter()],
+                    style: AppText.body,
+                    decoration: _inputDecoration(),
+                    validator: (value) {
+                      final parsed = parseThousands(value ?? "");
+                      if (parsed == null || parsed < 0) {
+                        return "Masukkan angka yang valid";
+                      }
+                      return null;
+                    },
+                  ),
+                ],
+                if (BusinessInfo.priceTierLabels.length > 2) ...[
+                  const SizedBox(height: 18),
+                  _label(BusinessInfo.priceTierLabels[2]),
+                  const SizedBox(height: 8),
+                  TextFormField(
+                    controller: _controller3,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: const [ThousandsInputFormatter()],
+                    style: AppText.body,
+                    decoration: _inputDecoration(),
+                    validator: (value) {
+                      final parsed = parseThousands(value ?? "");
+                      if (parsed == null || parsed < 0) {
+                        return "Masukkan angka yang valid";
+                      }
+                      return null;
+                    },
+                  ),
+                ],
 
                 const SizedBox(height: 28),
                 Row(

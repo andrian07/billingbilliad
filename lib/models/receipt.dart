@@ -46,4 +46,15 @@ class Receipt {
     required this.cashierName,
     this.isReprint = false,
   });
+
+  /// Billing totals are rounded up to the next Rp1.000 by the backend; the
+  /// difference isn't stored separately, so it's derived here for the
+  /// "Pembulatan" line on the printed receipt (0 when nothing was rounded).
+  /// Rounding up to the next thousand is always 1..999, so anything outside
+  /// that range comes from how the discount was stored (e.g. fixed-price
+  /// promos on reprints), not from rounding, and isn't shown.
+  int get rounding {
+    final diff = grandTotal - (subtotal - discountAmount);
+    return diff > 0 && diff < 1000 ? diff : 0;
+  }
 }
