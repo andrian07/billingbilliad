@@ -24,6 +24,7 @@ import '../../features/transaction/transaction_page.dart';
 import '../../features/unit/unit_page.dart';
 import '../../features/user/user_page.dart';
 import '../../services/session_storage.dart';
+import '../startup_log.dart';
 
 final _sessionStorage = SessionStorage();
 
@@ -61,7 +62,15 @@ CustomTransitionPage<void> _fadeThroughPage(Widget child) {
 final appRouter = GoRouter(
   initialLocation: "/meja",
   redirect: (context, state) async {
-    final loggedIn = await _sessionStorage.hasSession();
+    bool loggedIn;
+    try {
+      loggedIn = await _sessionStorage.hasSession();
+    } catch (e) {
+      // File sesi (shared_preferences.json) rusak: anggap belum login
+      // daripada router macet dan layar hitam.
+      StartupLog.write('hasSession gagal: $e');
+      loggedIn = false;
+    }
     final loggingIn = state.matchedLocation == "/login";
 
     if (!loggedIn && !loggingIn) return "/login";
@@ -122,8 +131,7 @@ final appRouter = GoRouter(
     ),
     GoRoute(
       path: "/opname/tambah",
-      pageBuilder: (context, state) =>
-          _fadeThroughPage(const OpnameAddPage()),
+      pageBuilder: (context, state) => _fadeThroughPage(const OpnameAddPage()),
     ),
     GoRoute(
       path: "/laporan/billing",
@@ -132,8 +140,7 @@ final appRouter = GoRouter(
     ),
     GoRoute(
       path: "/laporan/cafe",
-      pageBuilder: (context, state) =>
-          _fadeThroughPage(const CafeReportPage()),
+      pageBuilder: (context, state) => _fadeThroughPage(const CafeReportPage()),
     ),
     GoRoute(
       path: "/laporan/stok",
@@ -165,8 +172,7 @@ final appRouter = GoRouter(
     ),
     GoRoute(
       path: "/sync/online",
-      pageBuilder: (context, state) =>
-          _fadeThroughPage(const SyncOnlinePage()),
+      pageBuilder: (context, state) => _fadeThroughPage(const SyncOnlinePage()),
     ),
   ],
 );
