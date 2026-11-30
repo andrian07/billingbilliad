@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:shared_preferences/shared_preferences.dart';
+import 'app_prefs.dart';
 
 /// Persists the logged-in session so it survives a page reload — Flutter web
 /// rebuilds the whole app from scratch on a browser refresh, and without
@@ -17,17 +17,17 @@ class SessionStorage {
   static bool? _isSuperadminCache;
 
   Future<void> saveSession(Map<String, dynamic> data) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await appPrefs();
     await prefs.setString(_key, jsonEncode(data));
   }
 
   Future<bool> hasSession() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await appPrefs();
     return prefs.containsKey(_key);
   }
 
   Future<Map<String, dynamic>?> getSession() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await appPrefs();
     final raw = prefs.getString(_key);
     if (raw == null) return null;
 
@@ -76,7 +76,7 @@ class SessionStorage {
   }
 
   Future<void> clearSession() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await appPrefs();
     await prefs.remove(_key);
 
     _menuKeysCache = null;

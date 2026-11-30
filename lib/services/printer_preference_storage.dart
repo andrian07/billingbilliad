@@ -1,5 +1,6 @@
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:unified_esc_pos_printer/unified_esc_pos_printer.dart';
+
+import 'app_prefs.dart';
 
 /// Persists which USB printer (by its Windows/OS identifier) the operator
 /// picked to print receipts with — see [ReceiptPrinterService] and
@@ -22,12 +23,12 @@ class PrinterPreferenceStorage {
   static const defaultPaperWidth = 80;
 
   Future<String?> getSelectedPrinterIdentifier() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await appPrefs();
     return prefs.getString(_key);
   }
 
   Future<void> setSelectedPrinterIdentifier(String? identifier) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await appPrefs();
     if (identifier == null || identifier.isEmpty) {
       await prefs.remove(_key);
     } else {
@@ -37,14 +38,14 @@ class PrinterPreferenceStorage {
 
   /// Saved paper width in mm (58 or 80), [defaultPaperWidth] if unset.
   Future<int> getPaperWidth() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await appPrefs();
     final saved = prefs.getInt(_paperKey);
     return supportedPaperWidths.contains(saved) ? saved! : defaultPaperWidth;
   }
 
   Future<void> setPaperWidth(int widthMm) async {
     if (!supportedPaperWidths.contains(widthMm)) return;
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await appPrefs();
     await prefs.setInt(_paperKey, widthMm);
   }
 
