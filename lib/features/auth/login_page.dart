@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_sizes.dart';
 import '../../core/constants/menu_access_codes.dart';
+import '../../core/startup_log.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
 import '../../services/auth_service.dart';
@@ -68,8 +69,16 @@ class _LoginPageState extends State<LoginPage> {
       if (!mounted) return;
       context.go('/meja');
     } on AuthException catch (e) {
+      StartupLog.write('login gagal: ${e.message}');
       if (!mounted) return;
       setState(() => _errorMessage = e.message);
+    } catch (e, st) {
+      // Error di luar respons server (mis. file sesi shared_preferences.json
+      // rusak/tidak bisa ditulis) dulu tertelan diam-diam: tombol kembali
+      // normal tanpa pesan. Sekarang ditampilkan & dicatat.
+      StartupLog.write('login error tak terduga: $e\n$st');
+      if (!mounted) return;
+      setState(() => _errorMessage = "Login gagal: $e");
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }

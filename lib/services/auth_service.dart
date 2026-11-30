@@ -15,7 +15,12 @@ class AuthException implements Exception {
 }
 
 class AuthService {
-  final Dio _dio = Dio();
+  final Dio _dio = Dio(
+    BaseOptions(
+      connectTimeout: const Duration(seconds: 10),
+      receiveTimeout: const Duration(seconds: 20),
+    ),
+  );
 
   Future<Map<String, dynamic>> login({
     required String username,
